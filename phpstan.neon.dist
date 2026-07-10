@@ -1,0 +1,14 @@
+parameters:
+
+    paths:
+        - src/
+
+    # Level 8 enforces strict null checks and handles union types strictly
+    level: 8
+
+    ignoreErrors:
+
+    excludePaths:
+
+    checkOctaneCompatibility: true
+    checkModelProperties: true

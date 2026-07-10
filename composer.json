@@ -1,0 +1,95 @@
+{
+    "name": "xternalsoft/lararmis-vipr",
+    "description": "A clean, fluent, and developer-friendly PHP wrapper for the Armis VIPR API",
+    "keywords": [
+        "laravel",
+        "armis",
+        "vipr",
+        "saloon"
+    ],
+    "homepage": "https://github.com/xternalsoft/lararmis-vipr",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Grégory Parrot",
+            "email": "gparrot@xternalsoft.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "illuminate/contracts": "^12.0||^13.0",
+        "saloonphp/laravel-plugin": "^4.0",
+        "saloonphp/pagination-plugin": "^2.0",
+        "saloonphp/saloon": "^4.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/boost": "^2.2",
+        "laravel/pao": "^1.0",
+        "laravel/pint": "^1.14",
+        "nunomaduro/collision": "^8.0",
+        "orchestra/testbench": "^11.0.0||10.0.0",
+        "pestphp/pest": "^4.0",
+        "pestphp/pest-plugin-arch": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Xternalsoft\\LararmisVipr\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Xternalsoft\\LararmisVipr\\Tests\\": "tests/",
+            "Workbench\\App\\": "workbench/app/",
+            "Workbench\\Database\\Seeders\\": "workbench/database/seeders/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "@clear",
+            "@prepare",
+            "@composer run prepare"
+        ],
+        "prepare": "@php vendor/bin/testbench package:discover --ansi",
+        "analyse": "vendor/bin/phpstan analyse",
+        "test": "vendor/bin/pest",
+        "test-coverage": "vendor/bin/pest --coverage",
+        "format": "vendor/bin/pint",
+        "clear": "@php vendor/bin/testbench package:purge-skeleton --ansi",
+        "build": "@php vendor/bin/testbench workbench:build --ansi",
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@build",
+            "@php vendor/bin/testbench serve --ansi"
+        ],
+        "lint": [
+            "@php vendor/bin/pint --ansi",
+            "@php vendor/bin/phpstan analyse --verbose --ansi"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Xternalsoft\\LararmisVipr\\LararmisViprServiceProvider"
+            ],
+            "aliases": {
+                "LararmisVipr": "Xternalsoft\\LararmisVipr\\Facades\\LararmisVipr"
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
