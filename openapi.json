@@ -1,0 +1,1447 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "VIPR API",
+    "version": "0.1.0",
+    "description": "The VIPR API enables programmatic access to the Armis Centrix™ vulnerability prioritization and remediation capabilities. It allows security and development groups, SBOM Lite objects, and background jobs within their environment."
+  },
+  "servers": [
+    {
+      "url": "https://silkapi.us1.app.silk.security",
+      "description": "Base VIPR API Server"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "paths": {
+    "/api/v1/authenticate": {
+      "post": {
+        "summary": "Authenticate",
+        "description": "Exchanges the API Key ID and Secret pair for a valid JWT Token to be used as the header for further requests.",
+        "operationId": "authenticate",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthenticateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/token_info": {
+      "get": {
+        "summary": "Auth token information",
+        "description": "Shows data about the current authenticated session.",
+        "operationId": "getAuthTokenInfo",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets": {
+      "get": {
+        "summary": "List assets by offset",
+        "description": "Lists assets with offset-based pagination.",
+        "operationId": "listAssetsByOffset",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number starting from 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of items per page (max 100).",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "Sort order: asc for ascending or desc for descending.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "asc"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "Field name to sort by.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["silk_created", "silk_updated"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets/cursor": {
+      "get": {
+        "summary": "List assets by cursor",
+        "description": "Lists assets with cursor-based pagination.",
+        "operationId": "listAssetsByCursor",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Cursor starting from the desired sequence.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of items per page (max 100).",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "Sort order: asc for ascending or desc for descending.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "asc"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "Field name to sort by.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["silk_created", "silk_updated"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCursorListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets/{silk_id}": {
+      "get": {
+        "summary": "Get Asset",
+        "description": "Retrieves a single asset by its VIPR ID.",
+        "operationId": "getAsset",
+        "parameters": [
+          {
+            "name": "silk_id",
+            "in": "path",
+            "description": "Silk Id of the asset.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets/search": {
+      "post": {
+        "summary": "Search assets",
+        "description": "This endpoint allows for searching assets with flexible filtering capabilities. Users can specify a variety of filters to narrow down the search results according to specific needs.",
+        "operationId": "searchAssets",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCursorListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets/fields": {
+      "post": {
+        "summary": "Get field attributes and counts",
+        "description": "Retrieves field attributes and their counts for assets.",
+        "operationId": "getFieldAttributesAndCounts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FieldAttributesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldAttributesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "summary": "List users by offset",
+        "description": "Lists all users with offset-based pagination.",
+        "operationId": "listUsersByOffset",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number starting from 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of items per page (max 100).",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "Sort order: asc for ascending or desc for descending.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "asc"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "Field name to sort by.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["email_address", "display_name"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create user",
+        "description": "Creates a new user.",
+        "operationId": "createUser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/cursor": {
+      "get": {
+        "summary": "List users by cursor",
+        "description": "Lists all users with cursor-based pagination.",
+        "operationId": "listUsersByCursor",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Cursor starting from the desired sequence.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of items per page (max 100).",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "description": "Sort order: asc for ascending or desc for descending.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "asc"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "description": "Field name to sort by.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["email_address"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCursorListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{email_address}": {
+      "get": {
+        "summary": "Get user",
+        "description": "Retrieves a user by email address.",
+        "operationId": "getUser",
+        "parameters": [
+          {
+            "name": "email_address",
+            "in": "path",
+            "description": "Email Address of the user.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update user",
+        "description": "Updates a user by its email address.",
+        "operationId": "updateUser",
+        "parameters": [
+          {
+            "name": "email_address",
+            "in": "path",
+            "description": "Email Address of the user.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response (No Content)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete user",
+        "description": "Deletes a user by its email address.",
+        "operationId": "deleteUser",
+        "parameters": [
+          {
+            "name": "email_address",
+            "in": "path",
+            "description": "Email Address of the user.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response (No Content)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports": {
+      "post": {
+        "summary": "Generate data export",
+        "description": "This endpoint is used for exporting data. For interfacing with reports created in the UI, review custom_reports.",
+        "operationId": "generateDataExport",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response (Created)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportGenerateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/{report_id}": {
+      "get": {
+        "summary": "Get data export",
+        "description": "This endpoint provides access to a downloadable JSON file. The content of the JSON file is structured in a multi-line format, where each line represents a separate JSON object.",
+        "operationId": "getDataExport",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "description": "Report Id of the data export.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response (Streams multi-line JSON objects)",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string",
+                  "description": "Newline-delimited JSON list of exported objects."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/custom_reports/custom_reports/list/{scheduled_report_id}": {
+      "get": {
+        "summary": "List custom report runs",
+        "description": "Lists runs for a scheduled custom report.",
+        "operationId": "listCustomReportRuns",
+        "parameters": [
+          {
+            "name": "scheduled_report_id",
+            "in": "path",
+            "description": "Scheduled Report Id.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomReportRunListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/custom_reports/custom_reports/{report_id}": {
+      "get": {
+        "summary": "Get status of report run",
+        "description": "Retrieves the status of a specific custom report run.",
+        "operationId": "getCustomReportRunStatus",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "description": "Report Id of the custom report run.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomReportRunStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/custom_reports/custom_reports/run/{scheduled_report_id}": {
+      "post": {
+        "summary": "Execute a report run",
+        "description": "Executes a scheduled report run.",
+        "operationId": "executeReportRun",
+        "parameters": [
+          {
+            "name": "scheduled_report_id",
+            "in": "path",
+            "description": "Scheduled Report Id.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomReportRunTriggerResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/custom_reports/custom_reports": {
+      "get": {
+        "summary": "List scheduled custom reports",
+        "description": "Lists all scheduled custom reports.",
+        "operationId": "listScheduledCustomReports",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduledCustomReportListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/status/{job_id}": {
+      "get": {
+        "summary": "Job status",
+        "description": "Retrieves the status of a background job.",
+        "operationId": "getJobStatus",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "description": "Job Id of the background job.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Provide your valid JWT Token directly as the header value (e.g., 'YOUR_JWT_TOKEN')"
+      }
+    },
+    "schemas": {
+      "AuthenticateRequest": {
+        "type": "object",
+        "required": [
+          "client_id",
+          "client_secret"
+        ],
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "example": "your_client_id"
+          },
+          "client_secret": {
+            "type": "string",
+            "example": "your_client_secret"
+          }
+        }
+      },
+      "AuthenticateResponse": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "example": "YOUR_JWT_TOKEN"
+          }
+        }
+      },
+      "TokenInfo": {
+        "type": "object",
+        "properties": {
+          "client_id": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationErrorDetail"
+            }
+          }
+        }
+      },
+      "ValidationErrorDetail": {
+        "type": "object",
+        "properties": {
+          "loc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "msg": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "Asset": {
+        "type": "object",
+        "properties": {
+          "silk_id": {
+            "type": "string",
+            "example": "ast_01HBF3P2Y8K3M4J5N6P7Q8R9S0"
+          },
+          "account_id": {
+            "type": "string",
+            "example": "1233459231"
+          },
+          "region": {
+            "type": "string",
+            "example": "us-east-1"
+          },
+          "is_active": {
+            "type": "boolean",
+            "example": true
+          },
+          "risk_score": {
+            "type": "integer",
+            "example": 75
+          },
+          "silk_created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "silk_updated": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AssetListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Asset"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "example": 100
+          },
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "example": 10
+          }
+        }
+      },
+      "AssetCursorListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Asset"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "example": "MTcwMDY2NTQzMjE"
+          }
+        }
+      },
+      "FilterOperator": {
+        "type": "object",
+        "required": [
+          "operator",
+          "value"
+        ],
+        "properties": {
+          "operator": {
+            "type": "string",
+            "enum": [
+              "equals",
+              "not_equals",
+              "contains",
+              "greater_than",
+              "less_than"
+            ],
+            "example": "equals"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "example": "1233459231"
+          }
+        }
+      },
+      "AssetFilter": {
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "account_id"
+          },
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilterOperator"
+            }
+          }
+        }
+      },
+      "AssetSearchRequest": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "page_size": {
+            "type": "integer",
+            "default": 10
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "default": "asc"
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssetFilter"
+            }
+          }
+        }
+      },
+      "FieldAttributesRequest": {
+        "type": "object",
+        "required": [
+          "field_name"
+        ],
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "page_size": {
+            "type": "integer",
+            "default": 10
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "default": "asc"
+          },
+          "field_name": {
+            "type": "string",
+            "example": "source"
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "value",
+              "count"
+            ],
+            "default": "value"
+          }
+        }
+      },
+      "FieldAttributesResponse": {
+        "type": "object",
+        "properties": {
+          "field_name": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldValueCount"
+            }
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        }
+      },
+      "FieldValueCount": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "required": [
+          "email_address"
+        ],
+        "properties": {
+          "email_address": {
+            "type": "string",
+            "format": "email",
+            "example": "john.doe@example.com"
+          },
+          "display_name": {
+            "type": "string",
+            "example": "John Doe"
+          },
+          "permissions": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "user"
+            ],
+            "example": "user"
+          }
+        }
+      },
+      "UserCreateRequest": {
+        "type": "object",
+        "required": [
+          "email_address"
+        ],
+        "properties": {
+          "email_address": {
+            "type": "string",
+            "format": "email",
+            "example": "john.doe@example.com"
+          },
+          "display_name": {
+            "type": "string",
+            "example": "John Doe"
+          },
+          "permissions": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "user"
+            ],
+            "default": "user"
+          }
+        }
+      },
+      "UserUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "example": "Jonathan Doe"
+          },
+          "permissions": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "user"
+            ],
+            "example": "user"
+          }
+        }
+      },
+      "UserListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "page_size": {
+            "type": "integer"
+          }
+        }
+      },
+      "UserCursorListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportGenerateRequest": {
+        "type": "object",
+        "required": [
+          "report_type"
+        ],
+        "properties": {
+          "report_type": {
+            "type": "string",
+            "example": "export_assets"
+          },
+          "override_cache": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "ReportGenerateResponse": {
+        "type": "object",
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "example": "rep_01G3Q4R5S6T7U8V9W0X1Y2Z3A4"
+          },
+          "status": {
+            "type": "string",
+            "example": "created"
+          }
+        }
+      },
+      "CustomReportRun": {
+        "type": "object",
+        "properties": {
+          "report_id": {
+            "type": "string"
+          },
+          "scheduled_report_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CustomReportRunListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomReportRun"
+            }
+          }
+        }
+      },
+      "CustomReportRunStatus": {
+        "type": "object",
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "example": "rep_01H4S5D6F7G8H9J0K1L2M3N4O5"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "example": "completed"
+          },
+          "progress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 100
+          }
+        }
+      },
+      "CustomReportRunTriggerResponse": {
+        "type": "object",
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "example": "rep_01H4S5D6F7G8H9J0K1L2M3N4O5"
+          },
+          "status": {
+            "type": "string",
+            "example": "triggered"
+          }
+        }
+      },
+      "ScheduledCustomReport": {
+        "type": "object",
+        "properties": {
+          "scheduled_report_id": {
+            "type": "string",
+            "example": "sch_rep_01H4S5D6F7G8H9J0K1L2M"
+          },
+          "name": {
+            "type": "string"
+          },
+          "cron_expression": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ScheduledCustomReportListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledCustomReport"
+            }
+          }
+        }
+      },
+      "JobStatus": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "example": "job_0123456789abcdef"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "example": "completed"
+          },
+          "result": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}
