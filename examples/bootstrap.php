@@ -11,7 +11,7 @@ $clientSecret = getenv('ARMIS_VIPR_CLIENT_SECRET') ?: 'YOUR_CLIENT_SECRET';
 $token = getenv('ARMIS_VIPR_TOKEN') ?: null;
 
 if ($clientId === 'YOUR_CLIENT_ID' && ! $token) {
-    echo "⚠️  Veuillez configurer vos identifiants dans 'examples/bootstrap.php' ou définir les variables d'environnement.\n\n";
+    echo "⚠️  Please configure your credentials in 'examples/bootstrap.php' or set the environment variables.\n\n";
 }
 
 $vipr = new LararmisVipr(
