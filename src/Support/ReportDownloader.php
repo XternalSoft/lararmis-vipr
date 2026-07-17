@@ -57,7 +57,6 @@ class ReportDownloader
 
         $client = self::$client ?? new Client([
             'timeout' => 300, // 5 minutes timeout for large files
-            'stream' => true,
         ]);
 
         try {

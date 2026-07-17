@@ -85,6 +85,48 @@ test('it can download files using ReportDownloader stream sink', function () {
     }
 });
 
+test('it can download files using the real ReportDownloader client from a local server', function () {
+    $destinationFile = tempnam(sys_get_temp_dir(), 'dest_real_').'.txt';
+    if (file_exists($destinationFile)) {
+        unlink($destinationFile);
+    }
+
+    // Start a built-in PHP web server
+    $serverCmd = sprintf('exec php -S %s %s', '127.0.0.1:8089', realpath(__DIR__.'/../server.php'));
+    $process = proc_open($serverCmd, [
+        0 => ['pipe', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ], $pipes);
+
+    // Give it a moment to boot
+    usleep(100000); // 100ms
+
+    // Ensure the static client on ReportDownloader is reset to null
+    $ref = new ReflectionClass(ReportDownloader::class);
+    $prop = $ref->getProperty('client');
+    $prop->setAccessible(true);
+    $prop->setValue(null);
+
+    try {
+        $url = 'http://127.0.0.1:8089';
+        $result = ReportDownloader::downloadFromUrl($url, $destinationFile);
+
+        expect($result)->toBeTrue();
+        expect(file_exists($destinationFile))->toBeTrue();
+        expect(file_get_contents($destinationFile))->toBe('real http stream content');
+    } finally {
+        // Shutdown server
+        if (is_resource($process)) {
+            proc_terminate($process);
+            proc_close($process);
+        }
+        if (file_exists($destinationFile)) {
+            unlink($destinationFile);
+        }
+    }
+});
+
 test('it can download custom report run using ReportDownloader', function () {
     $destinationFile = tempnam(sys_get_temp_dir(), 'dest_run_').'.gz';
     if (file_exists($destinationFile)) {

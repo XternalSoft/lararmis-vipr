@@ -37,6 +37,6 @@ class GetFieldAttributesRequest extends Request implements HasBody
             'page_size' => $this->pageSize,
             'sort_order' => $this->sortOrder,
             'sort_by' => $this->sortBy,
-        ], fn($value) => !is_null($value));
+        ], fn ($value) => ! is_null($value));
     }
 }

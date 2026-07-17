@@ -21,7 +21,7 @@ class UpdateUserRequest extends Request implements HasBody
 
     public function resolveEndpoint(): string
     {
-        return '/api/v1/users/' . urlencode($this->emailAddress);
+        return '/api/v1/users/'.urlencode($this->emailAddress);
     }
 
     /**
@@ -32,6 +32,6 @@ class UpdateUserRequest extends Request implements HasBody
         return array_filter([
             'display_name' => $this->displayName,
             'permissions' => $this->permissions,
-        ], fn($value) => !is_null($value));
+        ], fn ($value) => ! is_null($value));
     }
 }

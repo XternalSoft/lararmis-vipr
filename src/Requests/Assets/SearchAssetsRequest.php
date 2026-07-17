@@ -16,7 +16,7 @@ class SearchAssetsRequest extends Request implements HasBody
     protected Method $method = Method::POST;
 
     /**
-     * @param array<int, mixed> $filters
+     * @param  array<int, mixed>  $filters
      */
     public function __construct(
         protected array $filters = [],
@@ -40,7 +40,7 @@ class SearchAssetsRequest extends Request implements HasBody
             'cursor' => $this->cursor,
             'page_size' => $this->pageSize,
             'sort_order' => $this->sortOrder,
-        ], fn($value) => !is_null($value));
+        ], fn ($value) => ! is_null($value));
     }
 
     /**

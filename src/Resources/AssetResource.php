@@ -39,7 +39,7 @@ class AssetResource extends BaseResource
     /**
      * Search assets with flexible filtering capabilities.
      *
-     * @param array<int, mixed> $filters
+     * @param  array<int, mixed>  $filters
      */
     public function search(array $filters = [], ?string $cursor = null, int $pageSize = 10, ?string $sortOrder = 'asc'): Response
     {

@@ -14,7 +14,7 @@ final class AssetData
         /** @var string[] */
         public array $sources,
         public string $assetType,
-        /** @var \Xternalsoft\LararmisVipr\Data\LabelData[] */
+        /** @var LabelData[] */
         public array $labels,
         public bool $isActive,
         /** @var array<int, mixed> */
@@ -70,12 +70,12 @@ final class AssetData
     ) {}
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public static function fromArray(array $data): self
     {
         $labels = array_map(
-            fn(array $label) => LabelData::fromArray($label),
+            fn (array $label) => LabelData::fromArray($label),
             $data['labels'] ?? []
         );
 
