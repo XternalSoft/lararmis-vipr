@@ -24,7 +24,7 @@ final class CustomReportRunData
     ) {}
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public static function fromArray(array $data): self
     {
@@ -52,7 +52,7 @@ final class CustomReportRunData
     public static function fromResponse(Response $response): array
     {
         return array_map(
-            fn(array $run) => self::fromArray($run),
+            fn (array $run) => self::fromArray($run),
             (array) $response->json()
         );
     }

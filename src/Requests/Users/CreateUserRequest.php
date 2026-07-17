@@ -35,7 +35,7 @@ class CreateUserRequest extends Request implements HasBody
             'email_address' => $this->emailAddress,
             'display_name' => $this->displayName,
             'permissions' => $this->permissions,
-        ], fn($value) => !is_null($value));
+        ], fn ($value) => ! is_null($value));
     }
 
     /**
